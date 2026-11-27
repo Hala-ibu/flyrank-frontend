@@ -13,15 +13,30 @@ const INITIAL_PROFILE: ProfileInput = {
   region: 'Europe',
 }
 
+const STORAGE_KEY = 'northstar-profile-settings'
+
+function loadSavedProfile(): ProfileInput {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY)
+    if (!saved) return INITIAL_PROFILE
+    const parsed = JSON.parse(saved) as ProfileInput
+    return validateProfile(parsed).values ?? INITIAL_PROFILE
+  } catch {
+    return INITIAL_PROFILE
+  }
+}
+
 export default function App() {
-  const [profile, setProfile] = useState<ProfileInput>(INITIAL_PROFILE)
+  const [profile, setProfile] = useState<ProfileInput>(loadSavedProfile)
   const [errors, setErrors] = useState<ProfileErrors>({})
   const [saved, setSaved] = useState(false)
+  const [storageError, setStorageError] = useState(false)
 
   function updateField(field: keyof ProfileInput, value: string) {
     setProfile((current) => ({ ...current, [field]: value }))
     setErrors((current) => ({ ...current, [field]: undefined }))
     setSaved(false)
+    setStorageError(false)
   }
 
   function saveProfile(event: FormEvent<HTMLFormElement>) {
@@ -34,8 +49,15 @@ export default function App() {
       return
     }
 
-    setProfile(result.values)
-    setSaved(true)
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(result.values))
+      setProfile(result.values)
+      setStorageError(false)
+      setSaved(true)
+    } catch {
+      setSaved(false)
+      setStorageError(true)
+    }
   }
 
   const hasErrors = Object.keys(errors).length > 0
@@ -126,7 +148,11 @@ export default function App() {
 
               <div className="form-footer">
                 <p className={saved ? 'save-status saved' : 'save-status'} role="status" aria-live="polite">
-                  {saved ? 'Your settings have been saved.' : 'Your information is only visible to you.'}
+                  {storageError
+                    ? 'Your browser could not save these changes. Check storage access and try again.'
+                    : saved
+                      ? 'Your settings are saved in this browser.'
+                      : 'Your information is only visible to you.'}
                 </p>
                 <button type="submit">Save changes <span aria-hidden="true">→</span></button>
               </div>
