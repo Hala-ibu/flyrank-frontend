@@ -4,11 +4,14 @@ A React and TypeScript workspace for the FlyRank Front-end AI Engineering track.
 
 ## Getting started
 
-Use a current Node.js LTS release and npm.
+Use Node.js 20.19 or newer in the 20.x line, or Node.js 22.12 or newer, and npm.
+The project includes a `package-lock.json`; use `npm ci` for a reproducible install.
 
-    cd flyrank-frontend
-    npm install
-    npm run dev
+```sh
+cd flyrank-frontend
+npm ci
+npm run dev
+```
 
 Open the local URL printed by Vite. To check the production build and lint the project, run:
 
